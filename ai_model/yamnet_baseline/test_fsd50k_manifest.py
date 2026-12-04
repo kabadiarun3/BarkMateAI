@@ -33,27 +33,32 @@ class LicenseNormalizationTests(unittest.TestCase):
 
 
 class ManifestCliTests(unittest.TestCase):
+    def run_manifest(self, root: Path, columns: list[str], row: dict[str, str]):
+        labels = root / "labels.csv"
+        metadata = root / "metadata.json"
+        output = root / "manifest.json"
+        with labels.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns)
+            writer.writeheader()
+            writer.writerow(row)
+        metadata.write_text(json.dumps({
+            "100": {"license": "https://creativecommons.org/licenses/by/4.0/",
+                    "title": "Dog bark", "uploader": "sample"}
+        }), encoding="utf-8")
+        import subprocess
+        import sys
+        result = subprocess.run(
+            [sys.executable, str(MODULE_PATH), "--labels", str(labels),
+             "--metadata", str(metadata), "--output", str(output)],
+            capture_output=True, text=True, check=False,
+        )
+        return result, output
+
     def test_manifest_never_claims_commercial_clearance(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            labels = root / "dev.csv"
-            metadata = root / "metadata.json"
-            output = root / "manifest.json"
-            with labels.open("w", newline="", encoding="utf-8") as handle:
-                writer = csv.DictWriter(handle, fieldnames=["fname", "labels", "split"])
-                writer.writeheader()
-                writer.writerow({"fname": "100", "labels": "Bark,Domestic_animals", "split": "train"})
-            metadata.write_text(json.dumps({
-                "100": {"license": "https://creativecommons.org/licenses/by/4.0/",
-                        "title": "Dog bark", "uploader": "sample"}
-            }), encoding="utf-8")
-            import subprocess
-            import sys
-            result = subprocess.run(
-                [sys.executable, str(MODULE_PATH), "--labels", str(labels),
-                 "--metadata", str(metadata), "--output", str(output)],
-                capture_output=True, text=True, check=False,
-            )
+            result, output = self.run_manifest(
+                Path(directory), ["fname", "labels", "split"],
+                {"fname": "100", "labels": "Bark,Domestic_animals", "split": "train"})
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(payload["commercial_use_status"],
@@ -61,6 +66,32 @@ class ManifestCliTests(unittest.TestCase):
             self.assertTrue(payload["clips"][0]["commercial_use_review_required"])
             self.assertEqual(payload["clips"][0]["license_code"], "CC-BY")
             self.assertEqual(payload["clips"][0]["dataset_split"], "train")
+
+    def test_invalid_or_missing_dev_split_fails_closed(self):
+        for split in ("", "validation", "test", "unknown"):
+            with self.subTest(split=split), tempfile.TemporaryDirectory() as directory:
+                result, _ = self.run_manifest(
+                    Path(directory), ["fname", "labels", "split"],
+                    {"fname": "100", "labels": "Bark", "split": split})
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("dev split must be train or val", result.stderr)
+
+    def test_eval_csv_without_split_column_is_marked_eval(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result, output = self.run_manifest(
+                Path(directory), ["fname", "labels"],
+                {"fname": "100", "labels": "Bark"})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(payload["clips"][0]["dataset_split"], "eval")
+
+    def test_missing_filename_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result, _ = self.run_manifest(
+                Path(directory), ["fname", "labels", "split"],
+                {"fname": "", "labels": "Bark", "split": "train"})
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("fname is required", result.stderr)
 
 
 if __name__ == "__main__":
