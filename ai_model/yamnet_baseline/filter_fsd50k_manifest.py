@@ -25,7 +25,7 @@ def normalize_license(value: object) -> str:
         return "CC-BY-NC"
     if "creativecommons.org/publicdomain/zero" in compact or "cc0" in compact:
         return "CC0"
-    if "creativecommons.org/licenses/by/" in compact or compact in {"cc-by", "attribution"}:
+    if ("creativecommons.org/licenses/by/" in compact or compact in {"cc-by", "attribution"}\n            or compact.startswith("ccby") or compact.startswith("attribution")):
         return "CC-BY"
     return "UNKNOWN"
 
