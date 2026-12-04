@@ -1,0 +1,5 @@
+sample_id,dog_id,split,ground_truth,predicted
+sample-001,dog-a,test,bark,bark
+sample-002,dog-b,test,no_bark,no_bark
+sample-003,dog-c,test,bark,no_bark
+sample-004,dog-d,test,no_bark,bark
