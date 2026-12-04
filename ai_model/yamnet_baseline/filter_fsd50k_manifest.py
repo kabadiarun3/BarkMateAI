@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Create a license-filtered FSD50K Bark clip manifest (metadata only).
+"""Create a conservative, metadata-only FSD50K Bark manifest.
 
-No audio is downloaded, copied, or redistributed. Unknown/restrictive licenses
-are excluded by default. Review all source and dataset terms before use.
+This is a research screening aid, not commercial-use clearance. No audio is
+downloaded, copied, or redistributed. Unknown/restrictive licenses fail closed.
 """
 from __future__ import annotations
 import argparse
@@ -46,13 +46,13 @@ def main() -> int:
                         help="Matching dev_clips_info_FSD50K.json or eval metadata JSON")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--include-noncommercial", action="store_true",
-                        help="Include CC-BY-NC clips for noncommercial research only")
+                        help="Include CC-BY-NC clips in a separate noncommercial research manifest")
     args = parser.parse_args()
     try:
         metadata = json.loads(args.metadata.read_text(encoding="utf-8"))
         if not isinstance(metadata, dict):
             raise ValueError("Clip metadata JSON must be an object keyed by Freesound ID.")
-        counts = {"allowed": 0, "noncommercial_included": 0,
+        counts = {"included_cc0_or_cc_by": 0, "included_noncommercial": 0,
                   "restricted_excluded": 0, "unknown_excluded": 0,
                   "not_bark": 0, "missing_metadata": 0}
         clips = []
@@ -73,9 +73,9 @@ def main() -> int:
                 raw_license = get_license(record)
                 license_code = normalize_license(raw_license)
                 if license_code in ALLOWED:
-                    counts["allowed"] += 1
+                    counts["included_cc0_or_cc_by"] += 1
                 elif license_code == "CC-BY-NC" and args.include_noncommercial:
-                    counts["noncommercial_included"] += 1
+                    counts["included_noncommercial"] += 1
                 elif license_code in {"CC-BY-NC", "CC-SAMPLING+"}:
                     counts["restricted_excluded"] += 1
                     continue
@@ -93,17 +93,21 @@ def main() -> int:
                     "title": record.get("title") if isinstance(record, dict) else None,
                     "uploader": record.get("uploader") if isinstance(record, dict) else None,
                     "attribution_required": license_code == "CC-BY",
-                    "commercial_use_review_required": license_code == "CC-BY-NC",
+                    "commercial_use_review_required": True,
                 })
         payload = {
             "dataset": "FSD50K",
             "manifest_type": "metadata_only_no_audio",
-            "commercial_safe_filter": not args.include_noncommercial,
+            "commercial_use_status": "NOT_CLEARED_REQUIRES_RIGHTSHOLDER_AND_LEGAL_REVIEW",
+            "noncommercial_only": bool(args.include_noncommercial),
             "counts": counts,
             "clips": clips,
-            "warning": "Not legal advice or a grant of rights. Verify each clip's exact "
-                       "license, attribution obligations, dataset-level terms, and intended "
-                       "use before downloading, training, publishing, or commercial deployment."
+            "warning": (
+                "This manifest is not legal advice or a grant of rights. FSD50K documentation "
+                "advises contacting the dataset authors for commercial use. Verify each clip's "
+                "exact license, attribution obligations, dataset-level terms, and intended use "
+                "before downloading, training, publishing, or commercial deployment."
+            ),
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
