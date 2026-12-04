@@ -1,0 +1,24 @@
+name: BarkMate model evaluation checks
+
+on:
+  push:
+    paths:
+      - "ai_model/yamnet_baseline/**"
+      - ".github/workflows/model-evaluation-tests.yml"
+  pull_request:
+    paths:
+      - "ai_model/yamnet_baseline/**"
+      - ".github/workflows/model-evaluation-tests.yml"
+
+jobs:
+  evaluation-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run evaluation utility tests
+        run: python -m unittest discover -s ai_model/yamnet_baseline -p "test_*.py" -v
+      - name: Validate example evaluation CSV
+        run: python ai_model/yamnet_baseline/evaluate_predictions.py ai_model/yamnet_baseline/evaluation_template.csv --split test
