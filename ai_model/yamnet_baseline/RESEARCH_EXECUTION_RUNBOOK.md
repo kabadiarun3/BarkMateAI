@@ -38,7 +38,7 @@ FSD50K/
   FSD50K.eval_audio/
 ```
 
-The official archive names the CSV folder FSD50K.ground_truth and the metadata folder FSD50K.metadata. The official dev CSV has a split column with train or val; eval.csv has no split column. The manifest writes those values as train/val and uses eval for rows from eval.csv. Metadata records are keyed by the string Freesound ID and expose a license field. Folder names may differ in repackaged mirrors; prefer the official archive.
+The official archive names the CSV folder FSD50K.ground_truth and the metadata folder FSD50K.metadata. The official dev CSV has a split column with train or val; eval.csv has no split column. The manifest writes those values as train/val and uses eval for rows from eval.csv. The required `--partition` argument validates the official CSV shape: dev must contain train/val split values, while eval must not contain a split column. Metadata records are keyed by the string Freesound ID and expose a license field. Folder names may differ in repackaged mirrors; prefer the official archive.
 
 ## Build metadata manifests
 
@@ -46,12 +46,14 @@ The official archive names the CSV folder FSD50K.ground_truth and the metadata f
 python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \
   --labels /path/to/dev.csv \
   --metadata /path/to/dev_clips_info_FSD50K.json \
-  --output artifacts/fsd50k_dev_bark_manifest.json
+  --output artifacts/fsd50k_dev_bark_manifest.json \\
+  --partition dev
 
 python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \
   --labels /path/to/eval.csv \
   --metadata /path/to/eval_clips_info_FSD50K.json \
-  --output artifacts/fsd50k_eval_bark_manifest.json
+  --output artifacts/fsd50k_eval_bark_manifest.json \\
+  --partition eval
 ```
 
 Review the JSON counts, per-clip license source values, train/val/eval split values, and missing metadata count. The manifest filter recognizes CC0, CC-BY, CC-BY-NC, and CC Sampling+ strings and fails closed for unknown license forms. A manifest is not legal clearance. The tool deliberately marks commercial use as not cleared.
