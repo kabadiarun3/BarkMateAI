@@ -104,10 +104,11 @@ run:
 python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \\
   --labels /path/to/FSD50K.ground_truth/labels/dev.csv \\
   --metadata /path/to/dev_clips_info_FSD50K.json \\
-  --output ./artifacts/fsd50k_bark_manifest.json
+  --output ./artifacts/fsd50k_bark_manifest.json \\
+  --partition dev
 ```
 
-The builder selects rows carrying the exact `Bark` label, matches per-clip
+Pass `--partition dev` for `dev.csv` or `--partition eval` for `eval.csv`; the builder validates the corresponding split-column structure. It selects rows carrying the exact `Bark` label, matches per-clip
 metadata, includes recognized CC0 and CC-BY entries by default, and excludes
 unknown/restrictive terms. It creates a metadata manifest only; it does not
 fetch audio. CC-BY clips require attribution. The optional
