@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from app.main import app, MAX_BYTES
+from app.main import app, MAX_BYTES, MAX_REQUEST_BYTES
 
 client = TestClient(app)
 
@@ -34,6 +34,13 @@ def test_audio_larger_than_limit_rejected():
     payload = b"x" * (MAX_BYTES + 1)
     r = client.post("/api/audio/analyze",
                     files={"file": ("large.wav", payload, "audio/wav")})
+    assert r.status_code == 413
+
+
+def test_request_body_limit_rejects_before_multipart_parsing():
+    payload = b"x" * (MAX_REQUEST_BYTES + 1)
+    r = client.post("/api/audio/analyze",
+                    files={"file": ("oversized.wav", payload, "audio/wav")})
     assert r.status_code == 413
 
 
