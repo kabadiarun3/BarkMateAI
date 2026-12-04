@@ -6,14 +6,17 @@
 - [x] Owner-observed context feedback UI
 - [x] FastAPI health, audio upload, and feedback endpoints
 - [x] Honest demo-only audio response (no invented confidence or translation)
+- [x] Audio uploads are read in bounded chunks and rejected above 20 MB
+- [x] Audio dog-name and breed form fields have length limits
+- [x] Backend CI import path repaired; latest backend GitHub Actions run passed
 - [x] Render service deployed and HTTPS health endpoint previously verified
 - [x] EAS Android APK preview build completed successfully (workflow run #3)
 - [x] APK installed and recording/upload/feedback flow tested on a physical Android device
-- [x] GitHub Actions backend test workflow added; backend tests passed in development
 - [x] YAMNet score-inspection script and pinned research dependencies added
 - [x] Dog-level split-aware evaluation utility and synthetic test fixture added
 - [x] Model-evaluation GitHub Actions workflow; latest run verified successful
 - [x] FSD50K metadata-only license screening utility and unit tests
+- [x] FSD50K manifest rejects missing/invalid dev split values and distinguishes eval.csv by its missing split column
 - [x] FSD50K manifest now explicitly marks commercial use as NOT CLEARED
 - [x] Product direction / competitive benchmark documented
 - [x] Product requirements, welfare, privacy, model-evaluation, and release gates documented
@@ -33,6 +36,6 @@
 
 ## Important limitations
 
-The Android application and API are a working demo, not a production service. The API's analysis mode remains demo-only. Render Free ephemeral storage is unsuitable for customer recordings or durable feedback. YAMNet score inspection is not a validated dog-bark detector. No model accuracy, emotion inference, or dog-language translation is claimed.
+The Android application and API are a working demo, not a production service. The API's analysis mode remains demo-only. Render Free ephemeral storage is unsuitable for customer recordings or durable feedback. The bounded upload read protects the application from unbounded in-memory reads, but it is not a substitute for production edge-level request-size limits, authentication, rate limiting, or durable storage. YAMNet score inspection is not a validated dog-bark detector. No model accuracy, emotion inference, or dog-language translation is claimed.
 
 Do not collect customer audio or launch paid AI features until the data rights, model evaluation, privacy, and production infrastructure gates above are met.
