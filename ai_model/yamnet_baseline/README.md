@@ -109,8 +109,8 @@ python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \\
 ```
 
 Pass `--partition dev` for `dev.csv` or `--partition eval` for `eval.csv`; the builder validates the corresponding split-column structure. It selects rows carrying the exact `Bark` label, matches per-clip
-metadata, includes recognized CC0 and CC-BY entries by default, and excludes
-unknown/restrictive terms. It creates a metadata manifest only; it does not
+metadata, includes recognized CC0 and plain CC-BY entries by default, and excludes
+unknown, noncommercial, share-alike, no-derivatives, and Sampling+ terms. It creates a metadata manifest only; it does not
 fetch audio. CC-BY clips require attribution. The optional
 `--include-noncommercial` flag creates a separate noncommercial-research
 screening manifest for CC-BY-NC clips. Do not use those clips in a commercial
