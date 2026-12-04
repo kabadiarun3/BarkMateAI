@@ -33,7 +33,7 @@ class LicenseNormalizationTests(unittest.TestCase):
 
 
 class ManifestCliTests(unittest.TestCase):
-    def run_manifest(self, root: Path, columns: list[str], row: dict[str, str]):
+    def run_manifest(self, root: Path, columns: list[str], row: dict[str, str], partition: str = "dev"):
         labels = root / "labels.csv"
         metadata = root / "metadata.json"
         output = root / "manifest.json"
@@ -49,7 +49,8 @@ class ManifestCliTests(unittest.TestCase):
         import sys
         result = subprocess.run(
             [sys.executable, str(MODULE_PATH), "--labels", str(labels),
-             "--metadata", str(metadata), "--output", str(output)],
+             "--metadata", str(metadata), "--output", str(output),
+             "--partition", partition],
             capture_output=True, text=True, check=False,
         )
         return result, output
@@ -80,10 +81,26 @@ class ManifestCliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             result, output = self.run_manifest(
                 Path(directory), ["fname", "labels"],
-                {"fname": "100", "labels": "Bark"})
+                {"fname": "100", "labels": "Bark"}, partition="eval")
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(payload["clips"][0]["dataset_split"], "eval")
+
+    def test_dev_partition_requires_split_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result, _ = self.run_manifest(
+                Path(directory), ["fname", "labels"],
+                {"fname": "100", "labels": "Bark"}, partition="dev")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("dev CSV must contain a split column", result.stderr)
+
+    def test_eval_partition_rejects_split_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result, _ = self.run_manifest(
+                Path(directory), ["fname", "labels", "split"],
+                {"fname": "100", "labels": "Bark", "split": "train"}, partition="eval")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("eval CSV must not contain a split column", result.stderr)
 
     def test_missing_filename_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
