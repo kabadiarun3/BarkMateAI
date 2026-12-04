@@ -33,7 +33,8 @@ class LicenseNormalizationTests(unittest.TestCase):
 
 
 class ManifestCliTests(unittest.TestCase):
-    def run_manifest(self, root: Path, columns: list[str], row: dict[str, str], partition: str = "dev"):
+    def run_manifest(self, root: Path, columns: list[str], row: dict[str, str],
+                     partition: str = "dev"):
         labels = root / "labels.csv"
         metadata = root / "metadata.json"
         output = root / "manifest.json"
@@ -77,6 +78,14 @@ class ManifestCliTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("dev split must be train or val", result.stderr)
 
+    def test_dev_partition_requires_split_column(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result, _ = self.run_manifest(
+                Path(directory), ["fname", "labels"],
+                {"fname": "100", "labels": "Bark"}, partition="dev")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("dev CSV must contain a split column", result.stderr)
+
     def test_eval_csv_without_split_column_is_marked_eval(self):
         with tempfile.TemporaryDirectory() as directory:
             result, output = self.run_manifest(
@@ -85,14 +94,6 @@ class ManifestCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             payload = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(payload["clips"][0]["dataset_split"], "eval")
-
-    def test_dev_partition_requires_split_column(self):
-        with tempfile.TemporaryDirectory() as directory:
-            result, _ = self.run_manifest(
-                Path(directory), ["fname", "labels"],
-                {"fname": "100", "labels": "Bark"}, partition="dev")
-            self.assertEqual(result.returncode, 2)
-            self.assertIn("dev CSV must contain a split column", result.stderr)
 
     def test_eval_partition_rejects_split_column(self):
         with tempfile.TemporaryDirectory() as directory:
