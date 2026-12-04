@@ -16,18 +16,42 @@ DEV_SPLITS = {"train", "val"}
 
 
 def normalize_license(value: object) -> str:
+    """Whitelist exact license families; never treat BY-SA/BY-ND as plain BY."""
+    import re
+
     raw = str(value or "").strip().lower().replace("_", "-")
     compact = raw.replace(" ", "")
     if not compact:
         return "UNKNOWN"
+
     if "sampling+" in compact or "samplingplus" in compact:
         return "CC-SAMPLING+"
-    if "by-nc" in compact or "attribution-noncommercial" in compact:
-        return "CC-BY-NC"
-    if "creativecommons.org/publicdomain/zero" in compact or "cc0" in compact:
+    if any(token in compact for token in (
+        "by-nc", "by-nc-", "attribution-noncommercial",
+        "by-sa", "attribution-sharealike",
+        "by-nd", "attribution-noderivatives",
+    )):
+        if "by-nc" in compact or "attribution-noncommercial" in compact:
+            return "CC-BY-NC"
+        if "by-sa" in compact or "attribution-sharealike" in compact:
+            return "CC-BY-SA"
+        return "CC-BY-ND"
+
+    if compact in {"cc0", "cc-zero", "publicdomainzero"} or (
+        "creativecommons.org/publicdomain/zero/" in compact
+    ):
         return "CC0"
-    if ("creativecommons.org/licenses/by/" in compact or compact in {"cc-by", "attribution"}
-            or compact.startswith("ccby") or compact.startswith("attribution")):
+
+    # Accept only plain CC BY URLs (not BY-SA, BY-ND, or BY-NC variants).
+    if re.search(r"creativecommons\\.org/licenses/by/(?:1\\.0|2\\.0|2\\.5|3\\.0|4\\.0)/?$", compact):
+        return "CC-BY"
+    if compact in {
+        "cc-by", "ccby", "cc-by1.0", "ccby1.0", "cc-by2.0", "ccby2.0",
+        "cc-by2.5", "ccby2.5", "cc-by3.0", "ccby3.0",
+        "cc-by4.0", "ccby4.0", "attribution",
+        "attribution1.0", "attribution2.0", "attribution2.5",
+        "attribution3.0", "attribution4.0",
+    }:
         return "CC-BY"
     return "UNKNOWN"
 
