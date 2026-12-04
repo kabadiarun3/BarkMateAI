@@ -59,7 +59,8 @@ class ManifestCliTests(unittest.TestCase):
             self.assertEqual(payload["commercial_use_status"],
                              "NOT_CLEARED_REQUIRES_RIGHTSHOLDER_AND_LEGAL_REVIEW")
             self.assertTrue(payload["clips"][0]["commercial_use_review_required"])
-            self.assertEqual(payload["clips"][0]["license_code"], "CC-BY")\n            self.assertEqual(payload["clips"][0]["dataset_split"], "train")
+            self.assertEqual(payload["clips"][0]["license_code"], "CC-BY")
+            self.assertEqual(payload["clips"][0]["dataset_split"], "train")
 
 
 if __name__ == "__main__":
