@@ -56,7 +56,7 @@ python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \
   --partition eval
 ```
 
-Review the JSON counts, per-clip license source values, train/val/eval split values, and missing metadata count. The manifest filter recognizes CC0, CC-BY, CC-BY-NC, and CC Sampling+ strings and fails closed for unknown license forms. A manifest is not legal clearance. The tool deliberately marks commercial use as not cleared.
+Review the JSON counts, per-clip license source values, train/val/eval split values, and missing metadata count. The manifest filter whitelists CC0 and plain CC-BY license forms. It separately identifies CC-BY-NC, CC-BY-SA, CC-BY-ND, and CC Sampling+ as restricted; these are excluded from the default manifest. Unknown and custom attribution terms fail closed. A manifest is not legal clearance. The tool deliberately marks commercial use as not cleared.
 
 ## Research-only YAMNet baseline
 
