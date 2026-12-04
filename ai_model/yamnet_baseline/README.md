@@ -63,9 +63,19 @@ References:
 - https://research.google.com/audioset/dataset/bark.html
 - https://fsannotator.upf.edu/fsd/release/FSD50K/
 
-Dataset note: FSD50K has per-clip Creative Commons licenses. Check each clip's
-metadata and exclude clips whose terms do not permit the intended use. Dataset
-availability does not grant blanket commercial rights.
+## Dataset and licensing cautions
+
+FSD50K contains 51,197 human-labelled sound clips. Its labels are clip-level
+and can be incomplete in the development set. Each clip has its own Creative
+Commons license (CC0, CC-BY, CC-BY-NC, or CC Sampling+), while the dataset as a
+curated collection has separate terms. The dataset documentation and Soundata
+reference advise contacting the dataset authors for commercial use.
+
+Therefore, the manifest builder below is only a conservative metadata screen.
+It does **not** establish commercial clearance, and CC0/CC-BY at clip level
+must not be interpreted as automatic approval to use the dataset in a
+commercial product. Obtain appropriate rights-holder/legal review before any
+commercial training or deployment.
 
 ## Validate the evaluation utility
 
@@ -85,26 +95,26 @@ The included CSV is a **synthetic software test fixture**, not real dog audio
 or model performance data. A GitHub Actions workflow runs these checks whenever
 the baseline experiment files change.
 
-## Build a license-filtered FSD50K Bark manifest
+## Build a metadata-only FSD50K Bark manifest
 
 After obtaining the official FSD50K metadata files and reviewing their terms,
-run the metadata-only manifest builder:
+run:
 
 ```bash
-python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \
-  --labels /path/to/FSD50K.ground_truth/labels/dev.csv \
-  --metadata /path/to/dev_clips_info_FSD50K.json \
+python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \\
+  --labels /path/to/FSD50K.ground_truth/labels/dev.csv \\
+  --metadata /path/to/dev_clips_info_FSD50K.json \\
   --output ./artifacts/fsd50k_bark_manifest.json
 ```
 
-The builder selects rows carrying the exact `Bark` label, matches the
-per-clip metadata, includes only recognized CC0 and CC-BY license entries by
-default, and excludes unknown/restrictive terms. It creates a metadata manifest
-only; it does not fetch audio. CC-BY clips require attribution. This automated
-filter is a conservative screening aid, not legal advice or proof that a clip
-is cleared for a particular commercial use. Manually verify the exact terms
-and the dataset-level terms before using any clip.
-
-The optional `--include-noncommercial` flag is for a separately restricted
-noncommercial research workflow only. Never include those clips in a commercial
+The builder selects rows carrying the exact `Bark` label, matches per-clip
+metadata, includes recognized CC0 and CC-BY entries by default, and excludes
+unknown/restrictive terms. It creates a metadata manifest only; it does not
+fetch audio. CC-BY clips require attribution. The optional
+`--include-noncommercial` flag creates a separate noncommercial-research
+screening manifest for CC-BY-NC clips. Do not use those clips in a commercial
 training or deployment pipeline.
+
+Every generated manifest explicitly marks commercial use as **not cleared**.
+This automated filter is not legal advice and is not a substitute for
+permission from the relevant rights holders or review of the dataset terms.
