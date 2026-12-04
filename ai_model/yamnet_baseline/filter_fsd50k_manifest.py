@@ -87,6 +87,7 @@ def main() -> int:
                     "sample_id": fname,
                     "source_dataset": "FSD50K",
                     "source_id": fname,
+                    "dataset_split": (row.get("split") or "eval").strip().lower(),
                     "audio_filename": f"{fname}.wav",
                     "labels": labels,
                     "license_code": license_code,
