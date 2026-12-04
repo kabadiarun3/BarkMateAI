@@ -66,3 +66,21 @@ References:
 Dataset note: FSD50K has per-clip Creative Commons licenses. Check each clip's
 metadata and exclude clips whose terms do not permit the intended use. Dataset
 availability does not grant blanket commercial rights.
+
+## Validate the evaluation utility
+
+Run the standard-library unit tests (no TensorFlow installation required):
+
+```bash
+python -m unittest discover -s ai_model/yamnet_baseline -p "test_*.py" -v
+```
+
+Run the example metrics calculation:
+
+```bash
+python ai_model/yamnet_baseline/evaluate_predictions.py ai_model/yamnet_baseline/evaluation_template.csv --split test
+```
+
+The included CSV is a **synthetic software test fixture**, not real dog audio
+or model performance data. A GitHub Actions workflow runs these checks whenever
+the baseline experiment files change.
