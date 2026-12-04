@@ -10,7 +10,7 @@ The official FSD50K documentation describes:
 - labels/dev.csv and labels/eval.csv with fname, labels, and mids; dev additionally has split (train or val).
 - fname is the Freesound ID without .wav.
 - labels are clip-level, multi-label, and smeared through the ontology.
-- metadata/dev_clips_info_FSD50K.json and metadata/eval_clips_info_FSD50K.json are dictionaries keyed by clip ID; each entry includes title, description, tags, clip license, and uploader.
+- metadata/dev_clips_info_FSD50K.json and metadata/eval_clips_info_FSD50K.json are dictionaries keyed by clip ID; entries include title, description, tags, license, and uploader. The license field is read from each per-clip metadata record.
 - LICENSE-DATASET contains the collection-level license.
 - The official record says commercial users should contact the dataset authors.
 
@@ -38,7 +38,7 @@ FSD50K/
   FSD50K.eval_audio/
 ```
 
-Folder names may differ by archive version. Point the commands to the actual files from the official release.
+The official archive names the CSV folder FSD50K.ground_truth and the metadata folder FSD50K.metadata. The official dev CSV has a split column with train or val; eval.csv has no split column. The manifest writes those values as train/val and uses eval for rows from eval.csv. Metadata records are keyed by the string Freesound ID and expose a license field. Folder names may differ in repackaged mirrors; prefer the official archive.
 
 ## Build metadata manifests
 
@@ -54,7 +54,7 @@ python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \
   --output artifacts/fsd50k_eval_bark_manifest.json
 ```
 
-Review the JSON counts, per-clip license source values, split values, and missing metadata count. A manifest is not legal clearance. The tool deliberately marks commercial use as not cleared.
+Review the JSON counts, per-clip license source values, train/val/eval split values, and missing metadata count. The manifest filter recognizes CC0, CC-BY, CC-BY-NC, and CC Sampling+ strings and fails closed for unknown license forms. A manifest is not legal clearance. The tool deliberately marks commercial use as not cleared.
 
 ## Research-only YAMNet baseline
 
