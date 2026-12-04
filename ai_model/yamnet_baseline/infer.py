@@ -50,6 +50,7 @@ def main() -> int:
     )
     parser.add_argument("wav", type=Path, help="Path to a WAV audio file")
     parser.add_argument("--top", type=int, default=10, help="Number of top classes")
+    parser.add_argument("--output", type=Path, help="Optional path to save the full JSON result")
     args = parser.parse_args()
 
     if not args.wav.is_file():
@@ -96,6 +97,7 @@ def main() -> int:
     top_indices = np.argsort(mean_scores)[::-1][: args.top]
     result = {
         "file": args.wav.name,
+        "model": "google/yamnet/1",
         "sample_rate_hz": TARGET_SAMPLE_RATE,
         "duration_seconds": round(len(waveform) / TARGET_SAMPLE_RATE, 3),
         "frames_scored": int(scores.shape[0]),
@@ -122,7 +124,11 @@ def main() -> int:
             for index in top_indices
         ],
     }
-    print(json.dumps(result, indent=2))
+    rendered = json.dumps(result, indent=2)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered + "\\n", encoding="utf-8")
+    print(rendered)
     return 0
 
 
