@@ -1,0 +1,6 @@
+# Optional research-only dependencies; not part of the mobile/backend runtime.
+tensorflow==2.15.1
+tensorflow-hub==0.16.1
+numpy>=1.23.5,<2
+scipy>=1.11,<1.13
+soundfile>=0.12,<0.14
