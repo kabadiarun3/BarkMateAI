@@ -33,8 +33,9 @@ python ai_model/yamnet_baseline/infer.py sample.wav --top 15
 ```
 
 Input is decoded as WAV, converted to mono, resampled to 16 kHz, and clipped to
-the expected floating-point audio range. Preserve the original source file and
-its license/consent metadata separately.
+the expected floating-point audio range. Files shorter than 0.975 seconds are
+rejected because YAMNet needs at least 975 ms to produce its first frame.
+Preserve the original source file and its license/consent metadata separately.
 
 ## Experiment checklist
 
