@@ -19,7 +19,10 @@ class LicenseNormalizationTests(unittest.TestCase):
     def test_cc_by_url_is_allowed(self):
         self.assertEqual(MODULE.normalize_license("https://creativecommons.org/licenses/by/3.0/"), "CC-BY")
 
-    def test_human_readable_cc_by_value_is_recognized(self):\n        self.assertEqual(MODULE.normalize_license("CC BY 3.0"), "CC-BY")\n\n    def test_noncommercial_is_separated(self):
+    def test_human_readable_cc_by_value_is_recognized(self):
+        self.assertEqual(MODULE.normalize_license("CC BY 3.0"), "CC-BY")
+
+    def test_noncommercial_is_separated(self):
         self.assertEqual(MODULE.normalize_license("https://creativecommons.org/licenses/by-nc/3.0/"), "CC-BY-NC")
 
     def test_sampling_plus_is_separated(self):
