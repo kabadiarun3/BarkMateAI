@@ -7,6 +7,8 @@
 - [x] FastAPI health, audio upload, and feedback endpoints
 - [x] Honest demo-only audio response (no invented confidence or translation)
 - [x] Audio uploads are read in bounded chunks and rejected above 20 MB
+- [x] ASGI request-body limit rejects oversized multipart uploads before endpoint parsing
+- [x] Backend CI tests cover early request-body rejection
 - [x] Audio dog-name and breed form fields have length limits
 - [x] Backend CI import path repaired; latest backend GitHub Actions run passed
 - [x] Render service deployed and HTTPS health endpoint previously verified
@@ -20,6 +22,7 @@
 - [x] FSD50K manifest now explicitly marks commercial use as NOT CLEARED
 - [x] Product direction / competitive benchmark documented
 - [x] Product requirements, welfare, privacy, model-evaluation, and release gates documented
+- [x] Evidence-gated model card template and consented-audio research intake checklist added
 
 ## Not yet complete
 
@@ -36,6 +39,6 @@
 
 ## Important limitations
 
-The Android application and API are a working demo, not a production service. The API's analysis mode remains demo-only. Render Free ephemeral storage is unsuitable for customer recordings or durable feedback. The bounded upload read protects the application from unbounded in-memory reads, but it is not a substitute for production edge-level request-size limits, authentication, rate limiting, or durable storage. YAMNet score inspection is not a validated dog-bark detector. No model accuracy, emotion inference, or dog-language translation is claimed.
+The Android application and API are a working demo, not a production service. The API's analysis mode remains demo-only. Render Free ephemeral storage is unsuitable for customer recordings or durable feedback. The ASGI request-body cap and bounded upload read reduce oversized-upload exposure, but are not a substitute for production edge-level request-size limits, authentication, rate limiting, or durable storage. YAMNet score inspection is not a validated dog-bark detector. No model accuracy, emotion inference, or dog-language translation is claimed.
 
 Do not collect customer audio or launch paid AI features until the data rights, model evaluation, privacy, and production infrastructure gates above are met.
