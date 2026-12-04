@@ -28,6 +28,27 @@ class LicenseNormalizationTests(unittest.TestCase):
     def test_sampling_plus_is_separated(self):
         self.assertEqual(MODULE.normalize_license("CC Sampling+"), "CC-SAMPLING+")
 
+
+    def test_sharealike_is_not_misclassified_as_plain_cc_by(self):
+        self.assertEqual(MODULE.normalize_license("CC BY-SA 4.0"), "CC-BY-SA")
+        self.assertEqual(MODULE.normalize_license(
+            "https://creativecommons.org/licenses/by-sa/4.0/"), "CC-BY-SA")
+
+    def test_no_derivatives_is_not_misclassified_as_plain_cc_by(self):
+        self.assertEqual(MODULE.normalize_license("CC BY-ND 4.0"), "CC-BY-ND")
+        self.assertEqual(MODULE.normalize_license(
+            "https://creativecommons.org/licenses/by-nd/4.0/"), "CC-BY-ND")
+
+    def test_noncommercial_sharealike_is_restricted(self):
+        self.assertEqual(MODULE.normalize_license("CC BY-NC-SA 4.0"), "CC-BY-NC")
+
+    def test_custom_attribution_terms_fail_closed(self):
+        self.assertEqual(MODULE.normalize_license("Attribution-Other"), "UNKNOWN")
+
+    def test_plain_cc_by_url_still_recognized(self):
+        self.assertEqual(MODULE.normalize_license(
+            "https://creativecommons.org/licenses/by/4.0/"), "CC-BY")
+
     def test_unknown_license_fails_closed(self):
         self.assertEqual(MODULE.normalize_license("custom uploader terms"), "UNKNOWN")
 
