@@ -43,7 +43,7 @@ def normalize_license(value: object) -> str:
         return "CC0"
 
     # Accept only plain CC BY URLs (not BY-SA, BY-ND, or BY-NC variants).
-    if re.search(r"creativecommons\\.org/licenses/by/(?:1\\.0|2\\.0|2\\.5|3\\.0|4\\.0)/?$", compact):
+    if re.search(r"creativecommons\.org/licenses/by/(?:1\.0|2\.0|2\.5|3\.0|4\.0)/?$", compact):
         return "CC-BY"
     if compact in {
         "cc-by", "ccby", "cc-by1.0", "ccby1.0", "cc-by2.0", "ccby2.0",
