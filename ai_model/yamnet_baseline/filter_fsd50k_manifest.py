@@ -47,6 +47,8 @@ def main() -> int:
     parser.add_argument("--metadata", required=True, type=Path,
                         help="Matching dev_clips_info_FSD50K.json or eval metadata JSON")
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--partition", choices=("dev", "eval"), required=True,
+                        help="Official FSD50K source partition; required to validate split columns")
     parser.add_argument("--include-noncommercial", action="store_true",
                         help="Include CC-BY-NC clips in a separate noncommercial research manifest")
     args = parser.parse_args()
@@ -62,12 +64,16 @@ def main() -> int:
             reader = csv.DictReader(handle)
             if reader.fieldnames is None or not {"fname", "labels"}.issubset(reader.fieldnames):
                 raise ValueError("Labels CSV must contain fname and labels columns.")
-            has_dev_split = "split" in reader.fieldnames
+            has_split = "split" in reader.fieldnames
+            if args.partition == "dev" and not has_split:
+                raise ValueError("FSD50K dev CSV must contain a split column (train or val).")
+            if args.partition == "eval" and has_split:
+                raise ValueError("FSD50K eval CSV must not contain a split column.")
             for line, row in enumerate(reader, start=2):
                 fname = (row.get("fname") or "").strip()
                 if not fname:
                     raise ValueError(f"Labels CSV line {line}: fname is required.")
-                if has_dev_split:
+                if args.partition == "dev":
                     dataset_split = (row.get("split") or "").strip().lower()
                     if dataset_split not in DEV_SPLITS:
                         raise ValueError(
