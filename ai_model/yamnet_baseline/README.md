@@ -84,3 +84,27 @@ python ai_model/yamnet_baseline/evaluate_predictions.py ai_model/yamnet_baseline
 The included CSV is a **synthetic software test fixture**, not real dog audio
 or model performance data. A GitHub Actions workflow runs these checks whenever
 the baseline experiment files change.
+
+## Build a license-filtered FSD50K Bark manifest
+
+After obtaining the official FSD50K metadata files and reviewing their terms,
+run the metadata-only manifest builder:
+
+```bash
+python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \
+  --labels /path/to/FSD50K.ground_truth/labels/dev.csv \
+  --metadata /path/to/dev_clips_info_FSD50K.json \
+  --output ./artifacts/fsd50k_bark_manifest.json
+```
+
+The builder selects rows carrying the exact `Bark` label, matches the
+per-clip metadata, includes only recognized CC0 and CC-BY license entries by
+default, and excludes unknown/restrictive terms. It creates a metadata manifest
+only; it does not fetch audio. CC-BY clips require attribution. This automated
+filter is a conservative screening aid, not legal advice or proof that a clip
+is cleared for a particular commercial use. Manually verify the exact terms
+and the dataset-level terms before using any clip.
+
+The optional `--include-noncommercial` flag is for a separately restricted
+noncommercial research workflow only. Never include those clips in a commercial
+training or deployment pipeline.
