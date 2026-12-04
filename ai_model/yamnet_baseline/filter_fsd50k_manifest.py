@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 ALLOWED = {"CC0", "CC-BY"}
+DEV_SPLITS = {"train", "val"}
 
 
 def normalize_license(value: object) -> str:
@@ -61,8 +62,20 @@ def main() -> int:
             reader = csv.DictReader(handle)
             if reader.fieldnames is None or not {"fname", "labels"}.issubset(reader.fieldnames):
                 raise ValueError("Labels CSV must contain fname and labels columns.")
-            for row in reader:
+            has_dev_split = "split" in reader.fieldnames
+            for line, row in enumerate(reader, start=2):
                 fname = (row.get("fname") or "").strip()
+                if not fname:
+                    raise ValueError(f"Labels CSV line {line}: fname is required.")
+                if has_dev_split:
+                    dataset_split = (row.get("split") or "").strip().lower()
+                    if dataset_split not in DEV_SPLITS:
+                        raise ValueError(
+                            f"Labels CSV line {line}: dev split must be train or val; "
+                            f"got {dataset_split!r}."
+                        )
+                else:
+                    dataset_split = "eval"
                 labels = [item.strip() for item in (row.get("labels") or "").split(",") if item.strip()]
                 if "Bark" not in labels:
                     counts["not_bark"] += 1
@@ -87,7 +100,7 @@ def main() -> int:
                     "sample_id": fname,
                     "source_dataset": "FSD50K",
                     "source_id": fname,
-                    "dataset_split": (row.get("split") or "eval").strip().lower(),
+                    "dataset_split": dataset_split,
                     "audio_filename": f"{fname}.wav",
                     "labels": labels,
                     "license_code": license_code,
