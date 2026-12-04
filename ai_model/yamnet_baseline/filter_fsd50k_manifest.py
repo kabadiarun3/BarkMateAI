@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Create a license-filtered FSD50K Bark clip manifest (metadata only).
+
+No audio is downloaded, copied, or redistributed. Unknown/restrictive licenses
+are excluded by default. Review all source and dataset terms before use.
+"""
+from __future__ import annotations
+import argparse
+import csv
+import json
+import sys
+from pathlib import Path
+
+ALLOWED = {"CC0", "CC-BY"}
+
+
+def normalize_license(value: object) -> str:
+    raw = str(value or "").strip().lower().replace("_", "-")
+    compact = raw.replace(" ", "")
+    if not compact:
+        return "UNKNOWN"
+    if "sampling+" in compact or "samplingplus" in compact:
+        return "CC-SAMPLING+"
+    if "by-nc" in compact or "attribution-noncommercial" in compact:
+        return "CC-BY-NC"
+    if "creativecommons.org/publicdomain/zero" in compact or "cc0" in compact:
+        return "CC0"
+    if "creativecommons.org/licenses/by/" in compact or compact in {"cc-by", "attribution"}:
+        return "CC-BY"
+    return "UNKNOWN"
+
+
+def get_license(record: object) -> object:
+    if isinstance(record, dict):
+        for key in ("license", "licence", "license_url", "license_name"):
+            if record.get(key):
+                return record[key]
+    return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--labels", required=True, type=Path,
+                        help="FSD50K labels/dev.csv or labels/eval.csv")
+    parser.add_argument("--metadata", required=True, type=Path,
+                        help="Matching dev_clips_info_FSD50K.json or eval metadata JSON")
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--include-noncommercial", action="store_true",
+                        help="Include CC-BY-NC clips for noncommercial research only")
+    args = parser.parse_args()
+    try:
+        metadata = json.loads(args.metadata.read_text(encoding="utf-8"))
+        if not isinstance(metadata, dict):
+            raise ValueError("Clip metadata JSON must be an object keyed by Freesound ID.")
+        counts = {"allowed": 0, "noncommercial_included": 0,
+                  "restricted_excluded": 0, "unknown_excluded": 0,
+                  "not_bark": 0, "missing_metadata": 0}
+        clips = []
+        with args.labels.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if reader.fieldnames is None or not {"fname", "labels"}.issubset(reader.fieldnames):
+                raise ValueError("Labels CSV must contain fname and labels columns.")
+            for row in reader:
+                fname = (row.get("fname") or "").strip()
+                labels = [item.strip() for item in (row.get("labels") or "").split(",") if item.strip()]
+                if "Bark" not in labels:
+                    counts["not_bark"] += 1
+                    continue
+                record = metadata.get(fname)
+                if record is None:
+                    counts["missing_metadata"] += 1
+                    continue
+                raw_license = get_license(record)
+                license_code = normalize_license(raw_license)
+                if license_code in ALLOWED:
+                    counts["allowed"] += 1
+                elif license_code == "CC-BY-NC" and args.include_noncommercial:
+                    counts["noncommercial_included"] += 1
+                elif license_code in {"CC-BY-NC", "CC-SAMPLING+"}:
+                    counts["restricted_excluded"] += 1
+                    continue
+                else:
+                    counts["unknown_excluded"] += 1
+                    continue
+                clips.append({
+                    "sample_id": fname,
+                    "source_dataset": "FSD50K",
+                    "source_id": fname,
+                    "audio_filename": f"{fname}.wav",
+                    "labels": labels,
+                    "license_code": license_code,
+                    "license_source_value": raw_license,
+                    "title": record.get("title") if isinstance(record, dict) else None,
+                    "uploader": record.get("uploader") if isinstance(record, dict) else None,
+                    "attribution_required": license_code == "CC-BY",
+                    "commercial_use_review_required": license_code == "CC-BY-NC",
+                })
+        payload = {
+            "dataset": "FSD50K",
+            "manifest_type": "metadata_only_no_audio",
+            "commercial_safe_filter": not args.include_noncommercial,
+            "counts": counts,
+            "clips": clips,
+            "warning": "Not legal advice or a grant of rights. Verify each clip's exact "
+                       "license, attribution obligations, dataset-level terms, and intended "
+                       "use before downloading, training, publishing, or commercial deployment."
+        }
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(json.dumps({"output": str(args.output), "included_clips": len(clips), "counts": counts}, indent=2))
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f"Manifest error: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
