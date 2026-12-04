@@ -1,4 +1,7 @@
+import csv
 import importlib.util
+import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,28 +14,49 @@ SPEC.loader.exec_module(MODULE)
 
 class LicenseNormalizationTests(unittest.TestCase):
     def test_cc0_url_is_allowed(self):
-        self.assertEqual(
-            MODULE.normalize_license("https://creativecommons.org/publicdomain/zero/1.0/"),
-            "CC0",
-        )
+        self.assertEqual(MODULE.normalize_license("https://creativecommons.org/publicdomain/zero/1.0/"), "CC0")
 
     def test_cc_by_url_is_allowed(self):
-        self.assertEqual(
-            MODULE.normalize_license("https://creativecommons.org/licenses/by/3.0/"),
-            "CC-BY",
-        )
+        self.assertEqual(MODULE.normalize_license("https://creativecommons.org/licenses/by/3.0/"), "CC-BY")
 
     def test_noncommercial_is_separated(self):
-        self.assertEqual(
-            MODULE.normalize_license("https://creativecommons.org/licenses/by-nc/3.0/"),
-            "CC-BY-NC",
-        )
+        self.assertEqual(MODULE.normalize_license("https://creativecommons.org/licenses/by-nc/3.0/"), "CC-BY-NC")
 
     def test_sampling_plus_is_separated(self):
         self.assertEqual(MODULE.normalize_license("CC Sampling+"), "CC-SAMPLING+")
 
     def test_unknown_license_fails_closed(self):
         self.assertEqual(MODULE.normalize_license("custom uploader terms"), "UNKNOWN")
+
+
+class ManifestCliTests(unittest.TestCase):
+    def test_manifest_never_claims_commercial_clearance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            labels = root / "dev.csv"
+            metadata = root / "metadata.json"
+            output = root / "manifest.json"
+            with labels.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=["fname", "labels"])
+                writer.writeheader()
+                writer.writerow({"fname": "100", "labels": "Bark,Domestic_animals"})
+            metadata.write_text(json.dumps({
+                "100": {"license": "https://creativecommons.org/licenses/by/4.0/",
+                        "title": "Dog bark", "uploader": "sample"}
+            }), encoding="utf-8")
+            import subprocess
+            import sys
+            result = subprocess.run(
+                [sys.executable, str(MODULE_PATH), "--labels", str(labels),
+                 "--metadata", str(metadata), "--output", str(output)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(payload["commercial_use_status"],
+                             "NOT_CLEARED_REQUIRES_RIGHTSHOLDER_AND_LEGAL_REVIEW")
+            self.assertTrue(payload["clips"][0]["commercial_use_review_required"])
+            self.assertEqual(payload["clips"][0]["license_code"], "CC-BY")
 
 
 if __name__ == "__main__":
