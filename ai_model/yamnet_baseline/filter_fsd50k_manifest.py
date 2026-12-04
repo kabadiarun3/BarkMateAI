@@ -120,7 +120,7 @@ def main() -> int:
                     counts["included_cc0_or_cc_by"] += 1
                 elif license_code == "CC-BY-NC" and args.include_noncommercial:
                     counts["included_noncommercial"] += 1
-                elif license_code in {"CC-BY-NC", "CC-SAMPLING+"}:
+                elif license_code in {"CC-BY-NC", "CC-BY-SA", "CC-BY-ND", "CC-SAMPLING+"}:
                     counts["restricted_excluded"] += 1
                     continue
                 else:
