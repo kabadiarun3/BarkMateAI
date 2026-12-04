@@ -124,6 +124,46 @@ class ManifestCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("eval CSV must not contain a split column", result.stderr)
 
+
+    def test_manifest_excludes_restrictive_and_unknown_licenses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            labels = root / "labels.csv"
+            metadata = root / "metadata.json"
+            output = root / "manifest.json"
+            rows = [
+                {"fname": "100", "labels": "Bark", "split": "train"},
+                {"fname": "101", "labels": "Bark", "split": "train"},
+                {"fname": "102", "labels": "Bark", "split": "val"},
+                {"fname": "103", "labels": "Bark", "split": "val"},
+                {"fname": "104", "labels": "Bark", "split": "val"},
+            ]
+            with labels.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=["fname", "labels", "split"])
+                writer.writeheader()
+                writer.writerows(rows)
+            metadata.write_text(json.dumps({
+                "100": {"license": "https://creativecommons.org/licenses/by/4.0/"},
+                "101": {"license": "https://creativecommons.org/licenses/by-sa/4.0/"},
+                "102": {"license": "https://creativecommons.org/licenses/by-nd/4.0/"},
+                "103": {"license": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
+                "104": {"license": "Attribution-Other"},
+            }), encoding="utf-8")
+            import subprocess
+            import sys
+            result = subprocess.run(
+                [sys.executable, str(MODULE_PATH), "--labels", str(labels),
+                 "--metadata", str(metadata), "--output", str(output),
+                 "--partition", "dev"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual([clip["sample_id"] for clip in payload["clips"]], ["100"])
+            self.assertEqual(payload["counts"]["included_cc0_or_cc_by"], 1)
+            self.assertEqual(payload["counts"]["restricted_excluded"], 3)
+            self.assertEqual(payload["counts"]["unknown_excluded"], 1)
+
     def test_missing_filename_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             result, _ = self.run_manifest(
