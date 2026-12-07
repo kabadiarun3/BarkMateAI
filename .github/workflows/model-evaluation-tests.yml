@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install audio preprocessing test dependencies
+        run: python -m pip install "numpy<2" "scipy<1.13" "soundfile>=0.12,<0.13"
       - name: Compile research Python utilities
         run: python -m py_compile ai_model/yamnet_baseline/infer.py ai_model/yamnet_baseline/evaluate_predictions.py ai_model/yamnet_baseline/filter_fsd50k_manifest.py
       - name: Run evaluation utility tests
