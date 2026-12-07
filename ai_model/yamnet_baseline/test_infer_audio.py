@@ -1,13 +1,16 @@
 """Dependency-light tests for WAV decoding and preprocessing."""
 
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import soundfile as sf
 
-from infer import TARGET_SAMPLE_RATE, load_audio
+from infer import TARGET_SAMPLE_RATE, load_audio, main
 
 
 class LoadAudioTests(unittest.TestCase):
@@ -52,6 +55,19 @@ class LoadAudioTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "Audio file is empty"):
             load_audio(path)
+
+    def test_short_audio_is_rejected_before_tensorflow_is_required(self):
+        path = self.root / "short.wav"
+        sf.write(path, np.zeros(8_000, dtype=np.float32), TARGET_SAMPLE_RATE)
+        stderr = StringIO()
+
+        with patch("sys.argv", ["infer.py", str(path)]), redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                main()
+
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("at least 0.975 seconds", stderr.getvalue())
+        self.assertNotIn("Missing optional research dependencies", stderr.getvalue())
 
 
 if __name__ == "__main__":
