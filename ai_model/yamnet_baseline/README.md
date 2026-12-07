@@ -99,6 +99,40 @@ synthetic WAV files to check mono conversion, resampling, clipping, and empty
 file rejection. A GitHub Actions workflow runs these checks whenever the
 baseline experiment files change.
 
+## Download only the official metadata (no audio)
+
+The official Zenodo record provides the ground-truth archive (about 335 kB) and
+metadata archive (about 6.7 MB) separately from the much larger audio archives.
+The helper below downloads only those two small archives, verifies their
+published MD5 checksums, and extracts only the required CSV/JSON files. It
+never downloads audio files.
+
+```bash
+python ai_model/yamnet_baseline/download_fsd50k_metadata.py \\
+  --output-dir ./artifacts/fsd50k_metadata
+```
+
+Then build the development and evaluation manifests separately:
+
+```bash
+python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \\
+  --labels ./artifacts/fsd50k_metadata/dev.csv \\
+  --metadata ./artifacts/fsd50k_metadata/dev_clips_info_FSD50K.json \\
+  --output ./artifacts/fsd50k_metadata/dev_bark_manifest.json \\
+  --partition dev
+
+python ai_model/yamnet_baseline/filter_fsd50k_manifest.py \\
+  --labels ./artifacts/fsd50k_metadata/eval.csv \\
+  --metadata ./artifacts/fsd50k_metadata/eval_clips_info_FSD50K.json \\
+  --output ./artifacts/fsd50k_metadata/eval_bark_manifest.json \\
+  --partition eval
+```
+
+The helper's checksum checks establish archive integrity, not permission to use
+a clip. The manifest filter remains conservative, and the dataset authors
+explicitly request contact for commercial use. Do not treat this metadata-only
+step as commercial clearance or as evidence of model performance.
+
 ## Build a metadata-only FSD50K Bark manifest
 
 After obtaining the official FSD50K metadata files and reviewing their terms,
