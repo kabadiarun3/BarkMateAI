@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Compile research Python utilities
+        run: python -m py_compile ai_model/yamnet_baseline/infer.py ai_model/yamnet_baseline/evaluate_predictions.py ai_model/yamnet_baseline/filter_fsd50k_manifest.py
       - name: Run evaluation utility tests
         run: python -m unittest discover -s ai_model/yamnet_baseline -p "test_*.py" -v
       - name: Validate example evaluation CSV
