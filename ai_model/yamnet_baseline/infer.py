@@ -58,6 +58,14 @@ def main() -> int:
     if args.top < 1:
         parser.error("--top must be at least 1")
 
+    waveform = load_audio(args.wav)
+    minimum_samples = 15_600  # 0.975 seconds at 16 kHz
+    if len(waveform) < minimum_samples:
+        parser.error(
+            "Audio must be at least 0.975 seconds long for the first YAMNet frame; "
+            f"received {len(waveform) / TARGET_SAMPLE_RATE:.3f} seconds."
+        )
+
     try:
         import tensorflow as tf
         import tensorflow_hub as hub
@@ -68,14 +76,6 @@ def main() -> int:
             file=sys.stderr,
         )
         raise SystemExit(2) from exc
-
-    waveform = load_audio(args.wav)
-    minimum_samples = 15_600  # 0.975 seconds at 16 kHz
-    if len(waveform) < minimum_samples:
-        parser.error(
-            "Audio must be at least 0.975 seconds long for the first YAMNet frame; "
-            f"received {len(waveform) / TARGET_SAMPLE_RATE:.3f} seconds."
-        )
 
     model = hub.load("https://tfhub.dev/google/yamnet/1")
     frame_scores, _embeddings, _spectrogram = model(
