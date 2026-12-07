@@ -81,7 +81,7 @@ commercial training or deployment.
 
 ## Validate the evaluation utility
 
-Run the standard-library unit tests (no TensorFlow installation required):
+Run the manifest/evaluation unit tests plus the audio preprocessing tests (no TensorFlow model download is required):
 
 ```bash
 python -m unittest discover -s ai_model/yamnet_baseline -p "test_*.py" -v
@@ -94,8 +94,10 @@ python ai_model/yamnet_baseline/evaluate_predictions.py ai_model/yamnet_baseline
 ```
 
 The included CSV is a **synthetic software test fixture**, not real dog audio
-or model performance data. A GitHub Actions workflow runs these checks whenever
-the baseline experiment files change.
+or model performance data. The audio preprocessing tests generate temporary
+synthetic WAV files to check mono conversion, resampling, clipping, and empty
+file rejection. A GitHub Actions workflow runs these checks whenever the
+baseline experiment files change.
 
 ## Build a metadata-only FSD50K Bark manifest
 
