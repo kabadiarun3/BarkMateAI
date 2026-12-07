@@ -45,3 +45,11 @@
 The Android application and API are a working demo, not a production service. The API's analysis mode remains demo-only. Render Free ephemeral storage is unsuitable for customer recordings or durable feedback. The ASGI request-body cap and bounded upload read reduce oversized-upload exposure, but are not a substitute for production edge-level request-size limits, authentication, rate limiting, or durable storage. YAMNet score inspection is not a validated dog-bark detector. No model accuracy, emotion inference, or dog-language translation is claimed.
 
 Do not collect customer audio or launch paid AI features until the data rights, model evaluation, privacy, and production infrastructure gates above are met.
+
+
+### Audio preprocessing test coverage (December 7, 2026)
+
+- Added automated WAV preprocessing tests for stereo-to-mono conversion, 8 kHz to 16 kHz resampling, clipping to the expected sample range, and empty-file rejection.
+- Added the required NumPy, SciPy, and SoundFile test dependencies to model-evaluation CI; TensorFlow/YAMNet is not downloaded by these tests.
+- Verified GitHub Actions run #38 succeeded: https://github.com/kabadiarun3/BarkMateAI/actions/runs/47854637772.
+- These tests validate input preprocessing only. They do not establish YAMNet inference correctness or BarkMate model accuracy.
