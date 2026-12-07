@@ -53,3 +53,11 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - Added the required NumPy, SciPy, and SoundFile test dependencies to model-evaluation CI; TensorFlow/YAMNet is not downloaded by these tests.
 - Verified GitHub Actions run #38 succeeded: https://github.com/kabadiarun3/BarkMateAI/actions/runs/47854637772.
 - These tests validate input preprocessing only. They do not establish YAMNet inference correctness or BarkMate model accuracy.
+
+
+### FSD50K metadata-only acquisition helper (December 7, 2026)
+
+- Added `download_fsd50k_metadata.py` to fetch only the official Zenodo ground-truth and metadata ZIPs, verify their published MD5 checksums, and extract a strict allowlist of CSV/JSON files. The script does not request either audio archive.
+- Added tests for allowlisted extraction, missing members, and duplicate basenames.
+- Official record lists the ground-truth archive at 334.7 kB and metadata archive at 6.7 MB, separately from the 24.7 GB development audio archive. Commercial-use permission remains a separate rights-holder/legal question.
+- CI compiles the downloader and runs its tests. Metadata has not yet been downloaded into this repository; the helper is committed for a controlled local run.
