@@ -50,17 +50,9 @@ def test_dog_name_length_is_bounded():
     assert r.status_code == 422
 
 
-def test_owner_context_feedback_saved():
+def test_feedback_endpoint_is_disabled_for_friend_beta():
     r = client.post("/api/feedback", json={
         "dog_name": "Buddy", "observed_context": "doorbell_or_visitor",
         "owner_note": "Barked when doorbell rang"
     })
-    assert r.status_code == 200
-    assert r.json()["saved"] is True
-
-
-def test_unknown_context_rejected():
-    r = client.post("/api/feedback", json={
-        "dog_name": "Buddy", "observed_context": "sad"
-    })
-    assert r.status_code == 422
+    assert r.status_code == 404
