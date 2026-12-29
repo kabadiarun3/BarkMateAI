@@ -2,6 +2,11 @@ name: Build BarkMate Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
@@ -27,6 +32,9 @@ jobs:
 
       - name: Align Expo SDK dependencies
         run: npx expo install --fix
+
+      - name: Validate TypeScript
+        run: npm run typecheck
 
       - name: Validate Expo project
         run: npx expo-doctor
