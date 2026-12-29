@@ -78,3 +78,13 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - [ ] Customer data collection remains blocked: feedback storage is unauthenticated and ephemeral; privacy, retention, deletion/export, durable storage, and security controls are incomplete.
 - [ ] Commercial AI training remains blocked pending dataset/clip rights review and an appropriately consented, annotated dog-audio corpus.
 - [ ] Current safe marketing scope is a waitlist / customer-discovery campaign only, with clear early-prototype disclosure and no audio collection.
+
+
+### Friend-test safety changes (December 29, 2026)
+
+- [x] Added an in-app acknowledgement before recording/uploading audio to the demo server.
+- [x] Clarified in the app that analysis is demo-only and audio is sent to the demo server.
+- [x] Changed owner observations to remain in app memory for the current session; they are not uploaded.
+- [x] Disabled the unauthenticated backend feedback endpoint and removed ephemeral SQLite feedback storage.
+- [ ] Real AI bark detection is still not connected. The current API continues to return a demo response.
+- [ ] These changes are not a production privacy/security certification; friend testing must remain limited and supervised.
