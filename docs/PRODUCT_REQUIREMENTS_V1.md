@@ -2,10 +2,12 @@
 
 ## Product definition
 
-BarkMate AI is a dog-first behavior intelligence companion. It helps a dog owner observe, organize, and cautiously understand vocal and behavioral signals over time. It must not present generated text as a literal translation of a dog's thoughts.
+BarkMate AI's long-term product objective is **two-way dog-human communication**. A dog vocalizes; BarkMate analyzes the vocalization and context and communicates a cautious interpretation in the human's language. The human replies naturally; BarkMate recognizes the human's intent and selects or generates an appropriate dog-directed cue or response. The app maintains context across turns and learns individual dog-specific patterns and trained cue associations.
+
+Bark detection is an enabling capability, not the product definition. The system must distinguish measured signals, owner observations, model hypotheses, learned cues, and observed dog responses. It must not present an unverified hypothesis as a literal translation or claim that a dog understands an arbitrary generated sound.
 
 ### Product promise
-"Understand your dog's patterns. Respond with more confidence."
+"Bring dogs and humans closer through two-way, context-aware communication."
 
 ### Product principles
 1. Evidence before interpretation: distinguish measured audio events, owner observations, model inferences, and advice.
@@ -66,13 +68,17 @@ Store context as owner-reported observation with source and timestamp. Do not co
 - Escalate persistent distress, sudden behavior change, breathing difficulty, suspected pain, or injury to a veterinarian.
 - Avoid diagnosis, treatment, and medication recommendations.
 
-## Later product differentiators
+## Two-way communication capabilities and staged delivery
 
-1. Personalized baseline: learn each dog's typical sound patterns across environments and days.
-2. Multimodal context: optional short video/body-language analysis only with explicit consent and a validated evaluation plan.
-3. Professional share: owner-controlled export of a timeline for a trainer or veterinarian.
-4. Interactive audio research: test dog-directed sounds or cues in controlled, welfare-reviewed studies. Do not call this two-way translation.
-5. Wearable integration: only after the mobile behavior product demonstrates retention and value; avoid building proprietary hardware prematurely.
+1. Dog-to-human: detect and classify vocalizations, combine them with context, and communicate evidence-backed hypotheses in the owner's language.
+2. Human-to-dog: recognize human speech and intent, then select a familiar cue or welfare-reviewed response that the individual dog has learned.
+3. Conversation manager: maintain context across dog vocalizations, human replies, emitted cues, and observed responses.
+4. Personalization: learn each dog's sound patterns and cue-response associations without assuming every dog communicates identically.
+5. Multimodal context: optional body-language/video analysis only with explicit consent and a validated evaluation plan.
+6. Professional share: owner-controlled export of a timeline for a trainer or veterinarian.
+7. Wearable integration: only after the mobile communication product demonstrates retention and value.
+
+The full two-way communication experience is the product objective. Each capability must be released only when its own evidence and welfare gates are met.
 
 ## Non-goals and prohibited claims
 
