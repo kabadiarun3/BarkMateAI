@@ -25,9 +25,15 @@ export default function App() {
   const [note, setNote] = useState("");
   const [feedbackBusy, setFeedbackBusy] = useState(false);
   const [feedbackSaved, setFeedbackSaved] = useState(false);
+  const [recordingConsent, setRecordingConsent] = useState(false);
+  const [savedObservation, setSavedObservation] = useState<{ context: string; note: string } | null>(null);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
 
   const start = async () => {
+    if (!recordingConsent) {
+      Alert.alert("Please review the recording notice", "Confirm that you have permission to record this situation and that no private conversation or bystander audio is intentionally being captured.");
+      return;
+    }
     try {
       const permission = await AudioModule.requestRecordingPermissionsAsync();
       if (!permission.granted) {
@@ -65,25 +71,13 @@ export default function App() {
   };
 
   const submitFeedback = async () => {
+    // Friend-beta observations stay on this device; do not send owner notes to
+    // the unauthenticated demo API or collect them centrally.
     setFeedbackBusy(true);
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/feedback`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dog_name: name.trim() || "My dog",
-          observed_context: context,
-          owner_note: note.trim() || null
-        })
-      });
-      if (!response.ok) throw new Error(`API error ${response.status}`);
-      setFeedbackSaved(true);
-      Alert.alert("Feedback saved", "Thanks. This records the situation you observed, not your dog's emotion.");
-    } catch (error: any) {
-      Alert.alert("Could not save feedback", error?.message || "Check the API connection.");
-    } finally {
-      setFeedbackBusy(false);
-    }
+    setSavedObservation({ context, note: note.trim() });
+    setFeedbackSaved(true);
+    setFeedbackBusy(false);
+    Alert.alert("Observation saved on this device", "This note has not been uploaded. It is your observation, not a verified emotion label.");
   };
 
   const buttonStyle = {
@@ -113,8 +107,12 @@ export default function App() {
         <View style={cardStyle}>
           <Text style={{ fontWeight: "700", marginBottom: 8 }}>BARK RECORDING</Text>
           <Text style={{ color: "#64748B", lineHeight: 21 }}>
-            Record a short sample during naturally occurring behaviour. Never frighten or provoke a dog to obtain a recording.
+            Friend-test prototype: audio is sent to the BarkMate demo server for a demo response. The current endpoint does not save the audio file, but this is not a production privacy guarantee. Avoid people speaking, private conversations, children, and sensitive locations. Never frighten or provoke a dog to obtain a recording.
           </Text>
+          <Pressable onPress={() => setRecordingConsent(!recordingConsent)} style={{ flexDirection: "row", alignItems: "center", marginTop: 12, paddingVertical: 8 }}>
+            <Text style={{ fontSize: 20, marginRight: 10, color: "#245BDB" }}>{recordingConsent ? "☑" : "☐"}</Text>
+            <Text style={{ flex: 1, color: "#334155", lineHeight: 20 }}>I have permission to record this naturally occurring situation and understand the audio is sent to the demo server.</Text>
+          </Pressable>
           <Pressable style={[buttonStyle, (busy || feedbackBusy) && { opacity: 0.6 }]}
             disabled={busy || feedbackBusy} onPress={recording ? stop : start}>
             <Text style={{ color: "white", fontWeight: "700" }}>
@@ -140,7 +138,7 @@ export default function App() {
         <View style={cardStyle}>
           <Text style={{ fontWeight: "700", marginBottom: 8 }}>WHAT WAS HAPPENING?</Text>
           <Text style={{ color: "#64748B", marginBottom: 12, lineHeight: 20 }}>
-            Your observation helps us understand the situation. It is not treated as a verified emotion label.
+            Your observation stays on this device in this prototype. It is not uploaded or treated as a verified emotion label. It may be lost if you clear app data or uninstall the app.
           </Text>
           {CONTEXTS.map(([value, label]) => (
             <Pressable key={value} onPress={() => { setContext(value); setFeedbackSaved(false); }}
@@ -168,8 +166,15 @@ export default function App() {
           </Pressable>
         </View>
 
+        {savedObservation && <View style={cardStyle}>
+          <Text style={{ fontWeight: "700" }}>LAST LOCAL OBSERVATION</Text>
+          <Text style={{ color: "#64748B", marginTop: 6 }}>Context: {CONTEXTS.find(([value]) => value === savedObservation.context)?.[1] || "Not sure"}</Text>
+          <Text style={{ color: "#64748B", marginTop: 4 }}>Note: {savedObservation.note || "No note added"}</Text>
+          <Text style={{ color: "#64748B", marginTop: 6, fontSize: 12 }}>Stored only in this app session; not uploaded.</Text>
+        </View>}
+
         <Text style={{ fontSize: 12, color: "#94A3B8", textAlign: "center", marginTop: 4 }}>
-          BarkMate AI v0.4 · Behaviour estimates are not translations or veterinary advice.
+          BarkMate AI friend-test prototype · Demo audio response only · Not translation, emotion detection, or veterinary advice.
         </Text>
       </ScrollView>
     </SafeAreaView>
