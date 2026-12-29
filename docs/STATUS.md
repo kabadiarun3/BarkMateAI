@@ -68,3 +68,13 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - Added a synthetic integration test that builds ZIP archives with the official metadata filenames and directory layout, extracts only the allowlisted CSV/JSON files, and runs the manifest builder for both dev and eval partitions.
 - The test verifies sample IDs, train/val/eval split assignment, metadata matching, metadata-only output, and the explicit NOT CLEARED commercial-use status.
 - The test uses synthetic records only; it does not download the real FSD50K archives or audio and does not establish dataset clip counts, license eligibility, or model performance.
+
+
+### Public-launch assessment (December 29, 2026)
+
+- [x] Added `docs/GO_LIVE_READINESS.md` with a go/no-go decision, verified implementation state, and explicit technical, privacy, legal, and model gates.
+- [x] Added `marketing/LAUNCH_KIT.md` with truthful concept-validation landing-page copy, social post, reel script, FAQ, and prohibited claims.
+- [ ] Public customer launch remains blocked: audio analysis is demo-only; no validated detector or independent performance results exist.
+- [ ] Customer data collection remains blocked: feedback storage is unauthenticated and ephemeral; privacy, retention, deletion/export, durable storage, and security controls are incomplete.
+- [ ] Commercial AI training remains blocked pending dataset/clip rights review and an appropriately consented, annotated dog-audio corpus.
+- [ ] Current safe marketing scope is a waitlist / customer-discovery campaign only, with clear early-prototype disclosure and no audio collection.
