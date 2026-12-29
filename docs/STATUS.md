@@ -61,3 +61,10 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - Added tests for allowlisted extraction, missing members, and duplicate basenames.
 - Official record lists the ground-truth archive at 334.7 kB and metadata archive at 6.7 MB, separately from the 24.7 GB development audio archive. Commercial-use permission remains a separate rights-holder/legal question.
 - CI compiles the downloader and runs its tests. Metadata has not yet been downloaded into this repository; the helper is committed for a controlled local run.
+
+
+### FSD50K pipeline integration coverage (December 29, 2026)
+
+- Added a synthetic integration test that builds ZIP archives with the official metadata filenames and directory layout, extracts only the allowlisted CSV/JSON files, and runs the manifest builder for both dev and eval partitions.
+- The test verifies sample IDs, train/val/eval split assignment, metadata matching, metadata-only output, and the explicit NOT CLEARED commercial-use status.
+- The test uses synthetic records only; it does not download the real FSD50K archives or audio and does not establish dataset clip counts, license eligibility, or model performance.
