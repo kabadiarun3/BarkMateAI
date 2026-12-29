@@ -9,8 +9,8 @@
 - Android Expo application has a dog profile, microphone recording flow, API upload, and owner-observed context form.
 - The API currently returns `unknown — demo mode`; it does not run a bark detector.
 - The API does not retain uploaded audio in its endpoint, but the app sends the recording to the hosted API.
-- Owner context and notes are stored in SQLite without authentication. The configured Render path is `/tmp/barkmate_feedback.sqlite3`, which is ephemeral and can be lost on restart.
-- There is no account system, owner-level access control, feedback deletion/export flow, durable production database, documented retention schedule, or production incident process.
+- The unauthenticated feedback endpoint has been disabled. The friend-test app keeps the latest observation in app memory only; it is not uploaded and may be lost when the app closes.
+- There is no account system, owner-level access control, durable production database, documented retention schedule, or production incident process.
 - YAMNet is an experimental score-inspection utility. No real BarkMate model has been trained or validated, and no accuracy results are available.
 - The FSD50K manifest tooling is metadata-only. Real official metadata has not yet been processed in the project environment, and clip-level licenses plus dataset-level terms require review.
 - Android APK build and prior physical-device smoke test were completed; that is not equivalent to a production security, privacy, compatibility, or load test.
@@ -24,7 +24,7 @@
 | Data rights | No approved training corpus | Block commercial model training |
 | Privacy notice / consent | Not complete for public collection | Block customer data collection |
 | Authentication / authorization | Not implemented | Block accounts and private data |
-| Feedback storage | Unauthenticated ephemeral SQLite | Block customer observations |
+| Feedback storage | API collection disabled; app note is session-only | No customer data collection |
 | Deletion / export | Not implemented | Block public data collection |
 | Security / abuse controls | Partial upload limits only | Block production API |
 | Monitoring / backup / recovery | Not production-verified | Block production SLA |
@@ -41,7 +41,7 @@
 
 ## Required before a private customer alpha
 
-- Implement a clear privacy notice and explicit consent before any audio or owner note is transmitted.
+- Implement a complete privacy notice and explicit consent before any audio is transmitted; the current app has a basic recording acknowledgement, not a reviewed legal notice.
 - Decide whether audio is ever retained. Default should be no retention.
 - Add authentication, authorization, secure durable storage, deletion/export, retention limits, and auditable access controls before storing customer notes.
 - Replace Render Free ephemeral storage; configure encrypted managed database, backups, restoration tests, rate limits, monitoring, and incident response.
