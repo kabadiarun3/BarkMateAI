@@ -18,13 +18,24 @@ const CONTEXTS = [
 ] as const;
 
 const CUES = [
-  { id: "sit", label: "Sit", phrase: "Sit." },
-  { id: "stay", label: "Stay", phrase: "Stay." },
-  { id: "come", label: "Come here", phrase: "Come here." },
-  { id: "leave_it", label: "Leave it", phrase: "Leave it." },
-  { id: "good_dog", label: "Praise", phrase: "Good dog!" },
-  { id: "gentle", label: "Gentle reassurance", phrase: "It's okay. You're safe." }
-];
+  { id: "sit", label: "Sit", phrases: { "en-US": "Sit.", "ta-IN": "உட்கார்.", "hi-IN": "बैठो।" } },
+  { id: "stay", label: "Stay", phrases: { "en-US": "Stay.", "ta-IN": "அப்படியே இரு.", "hi-IN": "रुको।" } },
+  { id: "come", label: "Come here", phrases: { "en-US": "Come here.", "ta-IN": "இங்கே வா.", "hi-IN": "यहाँ आओ।" } },
+  { id: "leave_it", label: "Leave it", phrases: { "en-US": "Leave it.", "ta-IN": "அதை விடு.", "hi-IN": "इसे छोड़ दो।" } },
+  { id: "good_dog", label: "Praise", phrases: { "en-US": "Good dog!", "ta-IN": "நல்ல நாய்!", "hi-IN": "शाबाश!" } },
+  { id: "gentle", label: "Gentle reassurance", phrases: { "en-US": "It's okay. You're safe.", "ta-IN": "பரவாயில்லை. நீ பாதுகாப்பாக இருக்கிறாய்.", "hi-IN": "कोई बात नहीं। तुम सुरक्षित हो।" } }
+] as const;
+
+function suggestCue(message: string): string | null {
+  const value = message.toLocaleLowerCase();
+  if (["sit", "உட்கார்", "बैठो"].some(word => value.includes(word))) return "sit";
+  if (["stay", "wait", "நில்", "இரு", "रुको"].some(word => value.includes(word))) return "stay";
+  if (["come", "here", "வா", "இங்கே", "आओ"].some(word => value.includes(word))) return "come";
+  if (["leave", "stop", "drop", "விடு", "நிறுத்து", "छोड़"].some(word => value.includes(word))) return "leave_it";
+  if (["good", "praise", "நல்ல", "சூப்பர்", "शाबाश"].some(word => value.includes(word))) return "good_dog";
+  if (["calm", "safe", "okay", "அமைதி", "பரவாயில்லை", "शांत"].some(word => value.includes(word))) return "gentle";
+  return null;
+}
 
 type Turn = { id: number; speaker: "Human" | "BarkMate"; text: string; kind: string };
 
@@ -46,6 +57,7 @@ export default function App() {
   const [listening, setListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [speechError, setSpeechError] = useState("");
+  const [suggestedCueId, setSuggestedCueId] = useState<string | null>(null);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
 
   useSpeechRecognitionEvent("start", () => { setListening(true); setSpeechError(""); });
@@ -124,16 +136,18 @@ export default function App() {
   const sendHumanMessage = () => {
     const message = (humanText || transcript).trim();
     if (!message) return;
-    addTurn("Human", message, "typed_human_message");
+    addTurn("Human", message, "human_message");
+    setSuggestedCueId(suggestCue(message));
     setHumanText("");
-    addTurn("BarkMate", "I have recorded your message in this session. Choose a familiar cue below to play it to your dog. This prototype does not yet understand free-form speech or translate it into dog language.", "prototype_notice");
+    addTurn("BarkMate", "I can suggest a familiar training cue when your words clearly match one. Please confirm before playing it. This is simple phrase matching, not AI understanding of dog language.", "cue_suggestion_notice");
   };
 
   const speakCue = async (cue: typeof CUES[number]) => {
     if (speaking) return;
     setSpeaking(true);
-    addTurn("BarkMate", cue.phrase, `dog_cue:${cue.id}`);
-    Speech.speak(cue.phrase, {
+    const phrase = cue.phrases[language as keyof typeof cue.phrases] || cue.phrases["en-US"];
+    addTurn("BarkMate", phrase, `dog_cue:${cue.id}`);
+    Speech.speak(phrase, {
       language,
       rate: 0.82,
       onDone: () => setSpeaking(false),
@@ -207,6 +221,13 @@ export default function App() {
           <Pressable style={buttonStyle} onPress={sendHumanMessage}>
             <Text style={{ color: "white", fontWeight: "700" }}>Add message to conversation</Text>
           </Pressable>
+          {suggestedCueId && <View style={{ backgroundColor: "#EFF6FF", borderRadius: 12, padding: 12, marginTop: 12 }}>
+            <Text style={{ color: "#183153", fontWeight: "700" }}>Suggested familiar cue: {CUES.find(c => c.id === suggestedCueId)?.label}</Text>
+            <Text style={{ color: "#64748B", marginTop: 4 }}>Phrase match only. Confirm only if this is a cue your dog has learned.</Text>
+            <Pressable style={buttonStyle} onPress={() => { const cue = CUES.find(c => c.id === suggestedCueId); if (cue) speakCue(cue); }}>
+              <Text style={{ color: "white", fontWeight: "700" }}>Confirm and speak cue</Text>
+            </Pressable>
+          </View>}
           <Text style={{ fontWeight: "700", marginTop: 16, marginBottom: 8 }}>Choose a familiar cue to speak</Text>
           <Text style={{ color: "#64748B", marginBottom: 8 }}>Voice language</Text>
           <View style={{ flexDirection: "row", gap: 8 }}>
@@ -221,7 +242,7 @@ export default function App() {
             <Pressable key={cue.id} disabled={speaking} onPress={() => speakCue(cue)}
               style={{ padding: 13, borderRadius: 10, backgroundColor: "#F1F5F9", marginTop: 8, opacity: speaking ? 0.55 : 1 }}>
               <Text style={{ color: "#183153", fontWeight: "700" }}>▶  {cue.label}</Text>
-              <Text style={{ color: "#64748B", marginTop: 3 }}>{cue.phrase}</Text>
+              <Text style={{ color: "#64748B", marginTop: 3 }}>{cue.phrases[language as keyof typeof cue.phrases]}</Text>
             </Pressable>
           ))}
           {speaking && <Text style={{ color: "#245BDB", marginTop: 10 }}>Speaking cue…</Text>}
