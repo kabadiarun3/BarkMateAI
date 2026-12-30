@@ -4,6 +4,7 @@ import {
   ActivityIndicator, Alert
 } from "react-native";
 import * as Speech from "expo-speech";
+import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
 import { AudioModule, useAudioRecorder, RecordingPresets } from "expo-audio";
 import { API_BASE_URL } from "./src/config";
 
@@ -42,7 +43,21 @@ export default function App() {
   const [language, setLanguage] = useState("en-US");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [speechError, setSpeechError] = useState("");
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+
+  useSpeechRecognitionEvent("start", () => { setListening(true); setSpeechError(""); });
+  useSpeechRecognitionEvent("end", () => setListening(false));
+  useSpeechRecognitionEvent("result", event => {
+    const text = event.results?.[0]?.transcript || "";
+    if (text) setTranscript(text);
+  });
+  useSpeechRecognitionEvent("error", event => {
+    setListening(false);
+    setSpeechError(event.message || event.error || "Speech recognition failed.");
+  });
 
   const addTurn = (speaker: Turn["speaker"], text: string, kind: string) => {
     setTurns(previous => [...previous, { id: Date.now() + previous.length, speaker, text, kind }]);
@@ -90,8 +105,24 @@ export default function App() {
     }
   };
 
+  const startHumanSpeech = async () => {
+    try {
+      const permission = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      if (!permission.granted) {
+        Alert.alert("Speech permission", "Allow speech recognition to capture your spoken message.");
+        return;
+      }
+      setTranscript("");
+      ExpoSpeechRecognitionModule.start({ lang: language, interimResults: true, continuous: false, requiresOnDeviceRecognition: false });
+    } catch (error: any) {
+      setSpeechError(error?.message || "Speech recognition is unavailable on this device.");
+    }
+  };
+
+  const stopHumanSpeech = () => ExpoSpeechRecognitionModule.stop();
+
   const sendHumanMessage = () => {
-    const message = humanText.trim();
+    const message = (humanText || transcript).trim();
     if (!message) return;
     addTurn("Human", message, "typed_human_message");
     setHumanText("");
@@ -166,8 +197,13 @@ export default function App() {
           <Text style={{ color: "#64748B", lineHeight: 20, marginBottom: 10 }}>
             Type what you want to tell your dog, then choose a familiar cue. BarkMate will speak the selected cue aloud. Use cues your dog has already learned; hearing a phrase does not guarantee understanding.
           </Text>
-          <TextInput placeholder="Type a message to your dog…" value={humanText} onChangeText={setHumanText}
+          <TextInput placeholder="Speak or type a message to your dog…" value={humanText} onChangeText={setHumanText}
             multiline style={{ backgroundColor: "#F1F5F9", padding: 12, borderRadius: 10, minHeight: 62, textAlignVertical: "top" }} />
+          <Pressable style={[buttonStyle, { backgroundColor: listening ? "#B45309" : "#245BDB" }]} onPress={listening ? stopHumanSpeech : startHumanSpeech}>
+            <Text style={{ color: "white", fontWeight: "700" }}>{listening ? "Stop listening" : "🎙 Speak your message"}</Text>
+          </Pressable>
+          {transcript ? <Text style={{ color: "#334155", marginTop: 8 }}>Recognized: {transcript}</Text> : null}
+          {speechError ? <Text style={{ color: "#B45309", marginTop: 8 }}>{speechError}</Text> : null}
           <Pressable style={buttonStyle} onPress={sendHumanMessage}>
             <Text style={{ color: "white", fontWeight: "700" }}>Add message to conversation</Text>
           </Pressable>
