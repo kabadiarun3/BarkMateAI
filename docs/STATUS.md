@@ -96,7 +96,7 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - [x] Added native speech-to-text integration using `expo-speech-recognition` configured for Expo SDK 54.
 - [x] Added spoken playback of familiar, owner-selected dog-training cues using `expo-speech`.
 - [x] Added English, Tamil, and Hindi voice locale selection for cue playback.
-- [ ] Android native build for the speech-recognition integration is pending; the workflow must pass and the feature must be smoke-tested on a physical device.
+- [x] Android native build completed successfully after the Expo config correction; latest build: https://expo.dev/accounts/kabadiarun/projects/barkmate-ai/builds/041ea71f-8e0e-409f-9f98-d7dc3a6712a4.
 - [ ] The human message is not interpreted by a conversational AI model. Cue playback is a known phrase, not generated dog language.
 - [ ] Dog-audio API remains demo-only; no BarkMate-specific model is trained or connected.
 - [ ] The conversation timeline is session-only; no cloud history or persistent personal data store is configured.
@@ -112,7 +112,7 @@ This is an interaction-shell milestone, not completion of the two-way communicat
 - [x] Added English, Tamil, and Hindi fixed phrase audio for six familiar cues.
 - [x] Added a transparent phrase-matching suggestion for familiar cues, with mandatory owner confirmation before playback.
 - [x] Fixed the Expo config plugin list: `expo-speech` is a playback module, not a config plugin; only `expo-audio` and `expo-speech-recognition` are configured as plugins.
-- [ ] Validate Expo Doctor and produce a new APK after the config correction.
+- [x] Latest Android CI passed TypeScript validation and all 18 Expo Doctor checks; EAS Android build completed successfully.
 - [ ] Smoke-test speech recognition and playback on a physical Android device; speech service availability depends on the device and installed speech provider.
 - [ ] Human free-form message intent is not yet interpreted by a generative conversational model. Phrase matching is a small deterministic helper, not natural-language understanding.
 - [ ] Dog audio interpretation remains demo-only; no trained BarkMate model is connected.
