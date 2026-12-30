@@ -103,3 +103,16 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - [ ] No experiment has yet established that arbitrary generated audio is understood by dogs. Use familiar, positively trained cues and observe responses without coercion.
 
 This is an interaction-shell milestone, not completion of the two-way communication product.
+
+
+### Human interaction implementation update (December 30, 2026)
+
+- [x] Added native speech-to-text capture for human replies using `expo-speech-recognition` (Expo SDK 54 package line).
+- [x] Added spoken cue playback using `expo-speech`.
+- [x] Added English, Tamil, and Hindi fixed phrase audio for six familiar cues.
+- [x] Added a transparent phrase-matching suggestion for familiar cues, with mandatory owner confirmation before playback.
+- [x] Fixed the Expo config plugin list: `expo-speech` is a playback module, not a config plugin; only `expo-audio` and `expo-speech-recognition` are configured as plugins.
+- [ ] Validate Expo Doctor and produce a new APK after the config correction.
+- [ ] Smoke-test speech recognition and playback on a physical Android device; speech service availability depends on the device and installed speech provider.
+- [ ] Human free-form message intent is not yet interpreted by a generative conversational model. Phrase matching is a small deterministic helper, not natural-language understanding.
+- [ ] Dog audio interpretation remains demo-only; no trained BarkMate model is connected.
