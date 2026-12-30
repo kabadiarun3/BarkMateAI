@@ -88,3 +88,18 @@ Do not collect customer audio or launch paid AI features until the data rights, 
 - [x] Disabled the unauthenticated backend feedback endpoint and removed ephemeral SQLite feedback storage.
 - [ ] Real AI bark detection is still not connected. The current API continues to return a demo response.
 - [ ] These changes are not a production privacy/security certification; friend testing must remain limited and supervised.
+
+
+### Two-way interaction shell (December 30, 2026)
+
+- [x] Added human message entry and a session-only conversation timeline in the Android app.
+- [x] Added native speech-to-text integration using `expo-speech-recognition` configured for Expo SDK 54.
+- [x] Added spoken playback of familiar, owner-selected dog-training cues using `expo-speech`.
+- [x] Added English, Tamil, and Hindi voice locale selection for cue playback.
+- [ ] Android native build for the speech-recognition integration is pending; the workflow must pass and the feature must be smoke-tested on a physical device.
+- [ ] The human message is not interpreted by a conversational AI model. Cue playback is a known phrase, not generated dog language.
+- [ ] Dog-audio API remains demo-only; no BarkMate-specific model is trained or connected.
+- [ ] The conversation timeline is session-only; no cloud history or persistent personal data store is configured.
+- [ ] No experiment has yet established that arbitrary generated audio is understood by dogs. Use familiar, positively trained cues and observe responses without coercion.
+
+This is an interaction-shell milestone, not completion of the two-way communication product.
