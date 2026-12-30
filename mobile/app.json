@@ -16,7 +16,8 @@
     },
     "plugins": [
       "expo-audio",
-      "expo-speech"
+      "expo-speech",
+      "expo-speech-recognition"
     ]
   }
 }
