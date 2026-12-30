@@ -157,3 +157,32 @@ training or deployment pipeline.
 Every generated manifest explicitly marks commercial use as **not cleared**.
 This automated filter is not legal advice and is not a substitute for
 permission from the relevant rights holders or review of the dataset terms.
+
+
+## Build a binary Bark / non-Bark screening manifest
+
+The positive-only manifest above is useful for inspecting Bark-labelled clips,
+but it is not enough to define a binary training set. The separate
+`build_fsd50k_binary_manifest.py` utility includes eligible metadata rows
+with and without the exact `Bark` tag, preserves the official dev train/val
+split, and marks eval rows as eval:
+
+```bash
+python ai_model/yamnet_baseline/build_fsd50k_binary_manifest.py \\
+  --labels ./artifacts/fsd50k_metadata/dev.csv \\
+  --metadata ./artifacts/fsd50k_metadata/dev_clips_info_FSD50K.json \\
+  --output ./artifacts/fsd50k_metadata/dev_binary_manifest.json \\
+  --partition dev
+
+python ai_model/yamnet_baseline/build_fsd50k_binary_manifest.py \\
+  --labels ./artifacts/fsd50k_metadata/eval.csv \\
+  --metadata ./artifacts/fsd50k_metadata/eval_clips_info_FSD50K.json \\
+  --output ./artifacts/fsd50k_metadata/eval_binary_manifest.json \\
+  --partition eval
+```
+
+Important: `no_bark` means only that the supplied FSD50K clip labels omit
+Bark. It does not prove the audio contains no barking; labels may be incomplete.
+FSD50K also does not provide dog identities for dog-level split isolation.
+This is weak-label environmental sound research, not dog-specific validation.
+The script downloads no audio and retains the same conservative license screen.
