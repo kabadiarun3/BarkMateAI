@@ -5,11 +5,18 @@
     "version": "0.4.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": true },
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
-      "permissions": ["RECORD_AUDIO"],
+      "permissions": [
+        "RECORD_AUDIO"
+      ],
       "package": "com.barkmateai.app"
     },
-    "plugins": ["expo-audio"]
+    "plugins": [
+      "expo-audio",
+      "expo-speech"
+    ]
   }
 }
